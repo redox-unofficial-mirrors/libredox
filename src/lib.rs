@@ -982,6 +982,8 @@ pub mod protocol {
         Rlimit = 19,
         RDebug = 20,
         CrashDump = 21,
+
+        SetArgs = 22,
     }
 
     const RLIM_INFINITY: u64 = !0;
@@ -1110,6 +1112,7 @@ pub mod protocol {
                 19 => Self::Rlimit,
                 20 => Self::RDebug,
                 21 => Self::CrashDump,
+                22 => Self::SetArgs,
                 _ => return None,
             })
         }
