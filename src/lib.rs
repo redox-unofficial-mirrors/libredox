@@ -973,6 +973,8 @@ pub mod protocol {
 
         ControlTerm = 18,
         Rlimit = 19,
+        RDebug = 20,
+        CrashDump = 21,
     }
 
     const RLIM_INFINITY: u64 = !0;
@@ -992,6 +994,39 @@ pub mod protocol {
         }
     }
     unsafe impl plain::Plain for Rlimit {}
+
+    #[derive(Clone, Copy, Debug)]
+    #[repr(C)]
+    pub struct CrashDumpContext {
+        pub pc: usize,
+        pub fp: usize,
+        pub sp: usize,
+        pub fault_addr: usize,
+        pub si_signo: u32,
+        pub si_code: u32,
+    }
+    unsafe impl plain::Plain for CrashDumpContext {}
+    #[derive(Clone, Copy, Debug)]
+    #[repr(C)]
+    pub struct RDebug {
+        pub r_version: i32,
+        pub r_map: *const LinkMap,
+        pub r_brk: usize,
+        pub r_state: i32,
+        pub r_ldbase: usize,
+    }
+    #[derive(Clone, Copy, Debug)]
+    #[repr(C)]
+    pub struct LinkMap {
+        pub l_addr: usize,
+        pub l_name: usize,
+        pub l_ld: usize,
+        pub l_next: *const LinkMap,
+        pub l_prev: *const LinkMap,
+        pub l_symtab: usize,
+        pub l_symtab_count: usize,
+        pub l_strtab: usize,
+    }
 
     #[derive(Clone, Copy, Debug, Eq, PartialEq)]
     #[repr(usize)]
@@ -1066,6 +1101,8 @@ pub mod protocol {
                 17 => Self::GetProcPriority,
                 18 => Self::ControlTerm,
                 19 => Self::Rlimit,
+                20 => Self::RDebug,
+                21 => Self::CrashDump,
                 _ => return None,
             })
         }
