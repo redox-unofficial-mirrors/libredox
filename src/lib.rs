@@ -4,7 +4,7 @@
 #[cfg(feature = "call")]
 use self::error::{Error, Result};
 
-#[cfg(all(feature = "call"))]
+#[cfg(feature = "call")]
 pub use libc::{pthread_self, pthread_t};
 
 #[cfg(feature = "base")]
