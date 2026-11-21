@@ -1,0 +1,26 @@
+
+stages:
+    - build
+
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master" && $CI_PROJECT_NAMESPACE == "redox-os"'
+    - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "master"'
+
+build:linux:
+    stage: build
+    image: rust:latest
+    script: 
+    - cargo build
+
+build:redox:
+    stage: build
+    script: 
+    - redoxer build
+    - redoxer build --no-default-features
+    - redoxer build --no-default-features --features=base
+    - redoxer build --no-default-features --features=call
+    - redoxer build --no-default-features --features=std
+    - redoxer build --no-default-features --features=redox_syscall
+    - redoxer build --no-default-features --features=protocol
+    - redoxer build --no-default-features --features=numa

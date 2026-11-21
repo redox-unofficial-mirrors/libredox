@@ -4,7 +4,7 @@
 #[cfg(feature = "call")]
 use self::error::{Error, Result};
 
-#[cfg(all(feature = "call", feature = "redox_syscall"))]
+#[cfg(feature = "call")]
 pub use libc::{pthread_self, pthread_t};
 
 #[cfg(feature = "base")]
@@ -27,9 +27,12 @@ pub mod error {
         pub fn errno(self) -> i32 {
             self.errno.into()
         }
-        #[expect(
-            unreachable_patterns,
-            reason = "EAGAIN and EWOULDBLOCK share the same number"
+        #[cfg_attr(
+            target_os = "linux",
+            expect(
+                unreachable_patterns,
+                reason = "EAGAIN and EWOULDBLOCK share the same number"
+            )
         )]
         pub fn is_wouldblock(self) -> bool {
             matches!(self.errno(), errno::EAGAIN | errno::EWOULDBLOCK)
@@ -497,7 +500,7 @@ impl Drop for Fd {
 
 #[cfg(feature = "call")]
 pub mod call {
-    use core::{mem::MaybeUninit, ptr};
+    use core::mem::MaybeUninit;
 
     #[cfg(feature = "redox_syscall")]
     use syscall::CpuSet;
@@ -903,7 +906,11 @@ pub mod call {
     #[cfg(feature = "redox_syscall")]
     pub fn sched_set_affinity(thread: pthread_t, cpuset: &CpuSet) -> Result<()> {
         Error::demux(unsafe {
-            redox_sched_set_affinity_v0(thread, ptr::from_ref(cpuset).cast(), size_of::<CpuSet>())
+            redox_sched_set_affinity_v0(
+                thread,
+                core::ptr::from_ref(cpuset).cast(),
+                size_of::<CpuSet>(),
+            )
         })
         .map(|_| ())
     }
@@ -914,7 +921,7 @@ pub mod call {
         Error::demux(unsafe {
             redox_sched_get_affinity_v0(
                 thread,
-                ptr::from_mut(&mut cpuset).cast(),
+                core::ptr::from_mut(&mut cpuset).cast(),
                 size_of::<CpuSet>(),
             )
         })
